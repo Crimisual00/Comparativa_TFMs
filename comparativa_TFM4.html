@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TFM // NEURAL MISSION SYSTEM</title>
+
+<style>
+
+/* =========================
+   BASE GAME / SCI-FI CORE
+========================= */
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:#050611;
+color:#eaf2ff;
+overflow:hidden;
+}
+
+/* =========================
+   AURORA DIGITAL BACKGROUND
+========================= */
+
+.bg{
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at 20% 30%, rgba(0,255,220,.18), transparent 45%),
+radial-gradient(circle at 70% 60%, rgba(160,90,255,.18), transparent 50%),
+radial-gradient(circle at 50% 90%, rgba(255,200,80,.10), transparent 55%);
+filter:blur(25px);
+animation:move 10s infinite alternate;
+z-index:-1;
+}
+
+@keyframes move{
+from{transform:scale(1)}
+to{transform:scale(1.25) translateY(-40px)}
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header{
+text-align:center;
+padding:40px 20px 10px;
+}
+
+h1{
+font-size:3rem;
+letter-spacing:3px;
+background:linear-gradient(90deg,#00ffe1,#8a5cff,#ffcc66);
+-webkit-background-clip:text;
+color:transparent;
+animation:flicker 2.5s infinite;
+}
+
+@keyframes flicker{
+0%{opacity:1}
+50%{opacity:.6}
+100%{opacity:1}
+}
+
+p{
+color:rgba(255,255,255,.7);
+max-width:900px;
+margin:auto;
+line-height:1.6;
+}
+
+/* =========================
+   MISSION MENU (GAME CARDS)
+========================= */
+
+.menu{
+display:flex;
+justify-content:center;
+gap:25px;
+margin-top:60px;
+flex-wrap:wrap;
+}
+
+.card{
+width:260px;
+height:320px;
+background:rgba(255,255,255,.03);
+border:1px solid rgba(255,255,255,.12);
+border-radius:16px;
+backdrop-filter:blur(12px);
+cursor:pointer;
+position:relative;
+overflow:hidden;
+transition:.4s;
+}
+
+.card:hover{
+transform:scale(1.08);
+border-color:#00ffe1;
+box-shadow:0 0 30px rgba(0,255,225,.25);
+}
+
+/* SCAN EFFECT */
+.card::before{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(90deg,transparent,rgba(0,255,225,.18),transparent);
+transform:translateX(-100%);
+animation:scan 3.5s infinite;
+}
+
+@keyframes scan{
+to{transform:translateX(100%)}
+}
+
+.card h2{
+margin:20px;
+color:#00ffe1;
+}
+
+.card p{
+margin:20px;
+font-size:.9rem;
+opacity:.8;
+}
+
+/* =========================
+   PANEL SYSTEM
+========================= */
+
+.panel{
+position:fixed;
+inset:0;
+display:none;
+justify-content:center;
+align-items:center;
+text-align:center;
+background:rgba(0,0,0,.92);
+padding:40px;
+overflow:auto;
+}
+
+.panel.active{
+display:flex;
+animation:fade .4s ease;
+}
+
+@keyframes fade{
+from{opacity:0;transform:scale(1.05)}
+to{opacity:1;transform:scale(1)}
+}
+
+.box{
+max-width:900px;
+text-align:left;
+}
+
+h2{
+color:#00ffe1;
+text-align:center;
+}
+
+/* =========================
+   DOSSIER STYLE (EXPANDED INFO)
+========================= */
+
+.dossier{
+margin-top:20px;
+padding:20px;
+border-left:2px solid #00ffe1;
+line-height:1.8;
+color:rgba(255,255,255,.85);
+background:rgba(255,255,255,.02);
+position:relative;
+overflow:hidden;
+}
+
+/* INTERNAL SCANLINE */
+.dossier::before{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(180deg,transparent,rgba(0,255,225,.08),transparent);
+animation:scanline 3s infinite;
+}
+
+@keyframes scanline{
+0%{transform:translateY(0)}
+100%{transform:translateY(100px)}
+}
+
+.tag{
+display:inline-block;
+margin:5px 5px 10px 0;
+padding:4px 10px;
+font-size:.75rem;
+border:1px solid rgba(255,255,255,.2);
+border-radius:999px;
+color:#8a5cff;
+}
+
+/* =========================
+   STATS (RPG STYLE)
+========================= */
+
+.stats{
+margin-top:20px;
+}
+
+.bar{
+height:16px;
+background:#111;
+border:1px solid rgba(255,255,255,.1);
+margin:10px 0;
+position:relative;
+overflow:hidden;
+}
+
+.bar span{
+display:block;
+height:100%;
+background:linear-gradient(90deg,#00ffe1,#8a5cff,#ffcc66);
+animation:load 2s ease;
+}
+
+@keyframes load{
+from{width:0}
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+button{
+margin-top:20px;
+padding:10px 18px;
+background:transparent;
+border:1px solid #00ffe1;
+color:#00ffe1;
+cursor:pointer;
+display:block;
+margin-left:auto;
+margin-right:auto;
+}
+
+button:hover{
+background:#00ffe1;
+color:black;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<header>
+<h1>TFM // NEURAL MISSION SYSTEM</h1>
+<p>Sistema de inteligencia académica: selecciona misión y accede a dossier completo</p>
+</header>
+
+<!-- =========================
+     MENU
+========================= -->
+
+<div class="menu">
+
+<div class="card" onclick="openP('viu')">
+<h2>VIU</h2>
+<p>Victimología avanzada y análisis del impacto del delito</p>
+</div>
+
+<div class="card" onclick="openP('urjc')">
+<h2>URJC</h2>
+<p>Metodología de investigación criminal estructurada</p>
+</div>
+
+<div class="card" onclick="openP('usal')">
+<h2>USAL</h2>
+<p>Inteligencia criminal y redes de financiación ilícita</p>
+</div>
+
+<div class="card" onclick="openP('stats')">
+<h2>STATS</h2>
+<p>Comparativa global de rendimiento académico</p>
+</div>
+
+</div>
+
+<!-- =========================
+     VIU DOSSIER
+========================= -->
+
+<div id="viu" class="panel">
+<div class="box">
+
+<h2>VIU // VICTIM CORE DOSSIER</h2>
+
+<div class="dossier">
+
+<span class="tag">Victimología</span>
+<span class="tag">Psicología del delito</span>
+<span class="tag">Impacto social</span>
+
+<p>
+El TFM de la VIU analiza el fenómeno criminal desde la víctima como eje central.
+Se estudia la victimización directa, indirecta y secundaria, así como el impacto psicológico y social del delito.
+</p>
+
+<p>
+Su enfoque permite comprender el daño como proceso continuo, incluyendo la revictimización institucional
+y la persistencia del trauma en entornos sociales y digitales.
+</p>
+
+<p>
+Aplicación: intervención victimológica, evaluación del daño, análisis del impacto social del delito.
+</p>
+
+</div>
+
+<div class="stats">
+<div class="bar"><span style="width:80%"></span></div>
+<p>Impacto humano</p>
+
+<div class="bar"><span style="width:60%"></span></div>
+<p>Metodología</p>
+
+<div class="bar"><span style="width:75%"></span></div>
+<p>Profundidad social</p>
+</div>
+
+<button onclick="closeAll()">CERRAR</button>
+
+</div>
+</div>
+
+<!-- =========================
+     URJC DOSSIER
+========================= -->
+
+<div id="urjc" class="panel">
+<div class="box">
+
+<h2>URJC // CRIMINAL ENGINE DOSSIER</h2>
+
+<div class="dossier">
+
+<span class="tag">Metodología</span>
+<span class="tag">Evidencia</span>
+<span class="tag">Análisis estructurado</span>
+
+<p>
+El TFM de la URJC se centra en la construcción de modelos de investigación criminal basados en evidencia.
+Transforma hechos delictivos en estructuras analizables mediante metodología científica.
+</p>
+
+<p>
+Permite el análisis sistemático del delito, la reconstrucción de escenarios y la interpretación de patrones criminales.
+</p>
+
+<p>
+Aplicación: análisis de casos, investigación judicial, diseño metodológico criminal.
+</p>
+
+</div>
+
+<div class="stats">
+<div class="bar"><span style="width:70%"></span></div>
+<p>Impacto humano</p>
+
+<div class="bar"><span style="width:90%"></span></div>
+<p>Método científico</p>
+
+<div class="bar"><span style="width:80%"></span></div>
+<p>Estructura analítica</p>
+</div>
+
+<button onclick="closeAll()">CERRAR</button>
+
+</div>
+</div>
+
+<!-- =========================
+     USAL DOSSIER
+========================= -->
+
+<div id="usal" class="panel">
+<div class="box">
+
+<h2>USAL // INTELLIGENCE CORE DOSSIER</h2>
+
+<div class="dossier">
+
+<span class="tag">Inteligencia criminal</span>
+<span class="tag">Redes ilícitas</span>
+<span class="tag">Financiación</span>
+
+<p>
+El TFM de la USAL analiza redes criminales complejas y estructuras de financiación ilícita.
+Integra análisis económico, digital y estratégico del delito.
+</p>
+
+<p>
+Su enfoque permite comprender el crimen como sistema global interconectado,
+especialmente en contextos digitales y transnacionales.
+</p>
+
+<p>
+Aplicación: inteligencia criminal, análisis de redes, detección de flujos ilícitos.
+</p>
+
+</div>
+
+<div class="stats">
+<div class="bar"><span style="width:85%"></span></div>
+<p>Inteligencia</p>
+
+<div class="bar"><span style="width:80%"></span></div>
+<p>Complejidad</p>
+
+<div class="bar"><span style="width:95%"></span></div>
+<p>Visión estratégica</p>
+</div>
+
+<button onclick="closeAll()">CERRAR</button>
+
+</div>
+</div>
+
+<!-- =========================
+     STATS
+========================= -->
+
+<div id="stats" class="panel">
+<div class="box">
+
+<h2>GLOBAL INTELLIGENCE RANKING</h2>
+
+<div class="stats">
+
+<p>VIU</p>
+<div class="bar"><span style="width:75%"></span></div>
+
+<p>URJC</p>
+<div class="bar"><span style="width:85%"></span></div>
+
+<p>USAL</p>
+<div class="bar"><span style="width:95%"></span></div>
+
+</div>
+
+<button onclick="closeAll()">CERRAR</button>
+
+</div>
+</div>
+
+<script>
+
+function openP(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function closeAll(){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+}
+
+</script>
+
+</body>
+</html>
